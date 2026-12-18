@@ -1,0 +1,359 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f5f4f0">
+    <link rel="icon" href="data:,">
+    <title>Daylist — a little more focus</title>
+    <style>
+      :root {
+        color-scheme: light;
+        font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+        color: #242824;
+        background: #f5f4f0;
+        font-synthesis: none;
+      }
+
+      * { box-sizing: border-box; }
+
+      body {
+        min-width: 320px;
+        min-height: 100vh;
+        margin: 0;
+        background:
+          radial-gradient(ellipse at 50% 0%, rgba(223, 232, 214, .55), transparent 38rem),
+          #f5f4f0;
+      }
+
+      .page {
+        width: min(100% - 40px, 680px);
+        margin: 0 auto;
+        padding: 48px 0 64px;
+      }
+
+      .topline {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 68px;
+        color: #777b73;
+        font-size: 12px;
+        letter-spacing: .12em;
+        text-transform: uppercase;
+      }
+
+      .brand {
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        color: #3c573b;
+        font-weight: 750;
+        letter-spacing: .08em;
+      }
+
+      .brand-mark {
+        display: grid;
+        width: 25px;
+        height: 25px;
+        place-items: center;
+        border-radius: 8px;
+        background: #dce8d4;
+        font-size: 15px;
+      }
+
+      main { max-width: 560px; margin: 0 auto; }
+
+      .eyebrow {
+        margin: 0 0 14px;
+        color: #7a8b72;
+        font-size: 12px;
+        font-weight: 700;
+        letter-spacing: .16em;
+        text-transform: uppercase;
+      }
+
+      h1 {
+        margin: 0;
+        font-family: Georgia, "Times New Roman", serif;
+        font-size: clamp(42px, 8vw, 64px);
+        font-weight: 400;
+        letter-spacing: -.055em;
+        line-height: 1.02;
+      }
+
+      .intro {
+        margin: 16px 0 34px;
+        color: #777b73;
+        font-size: 15px;
+        line-height: 1.6;
+      }
+
+      .composer {
+        display: flex;
+        gap: 10px;
+        padding: 8px;
+        border: 1px solid #e8e7e1;
+        border-radius: 15px;
+        background: #fff;
+        box-shadow: 0 8px 26px rgba(34, 41, 32, .045);
+      }
+
+      .composer input {
+        flex: 1;
+        min-width: 0;
+        padding: 11px 12px;
+        border: 0;
+        outline: 0;
+        background: transparent;
+        color: inherit;
+        font: inherit;
+        font-size: 14px;
+      }
+
+      .composer input::placeholder { color: #a4a69e; }
+
+      button { font: inherit; }
+
+      .add-button {
+        padding: 0 18px;
+        border: 0;
+        border-radius: 10px;
+        background: #3e5b3e;
+        color: white;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 650;
+        transition: background .15s, transform .15s;
+      }
+
+      .add-button:hover { background: #304a31; }
+      .add-button:active { transform: scale(.98); }
+
+      .list-heading {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin: 36px 2px 12px;
+      }
+
+      .list-heading h2 {
+        margin: 0;
+        color: #777b73;
+        font-size: 11px;
+        font-weight: 700;
+        letter-spacing: .14em;
+        text-transform: uppercase;
+      }
+
+      .task-count {
+        color: #9a9c95;
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .tasks {
+        margin: 0;
+        padding: 0;
+        list-style: none;
+      }
+
+      .task {
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        min-height: 62px;
+        padding: 10px 12px 10px 15px;
+        border: 1px solid #e9e8e2;
+        border-bottom: 0;
+        background: rgba(255, 255, 255, .86);
+      }
+
+      .task:first-child { border-radius: 13px 13px 0 0; }
+      .task:last-child { border-bottom: 1px solid #e9e8e2; border-radius: 0 0 13px 13px; }
+      .task:only-child { border-radius: 13px; }
+
+      .task-check {
+        width: 18px;
+        height: 18px;
+        margin: 0;
+        accent-color: #52724e;
+        cursor: pointer;
+      }
+
+      .task-label {
+        flex: 1;
+        min-width: 0;
+        overflow-wrap: anywhere;
+        font-size: 14px;
+      }
+
+      .task.done .task-label { color: #a0a39b; text-decoration: line-through; }
+
+      .delete-button {
+        display: grid;
+        width: 32px;
+        height: 32px;
+        place-items: center;
+        border: 0;
+        border-radius: 8px;
+        background: transparent;
+        color: #969991;
+        cursor: pointer;
+        font-size: 18px;
+        opacity: .65;
+      }
+
+      .delete-button:hover { background: #f7e9e5; color: #a34f3e; opacity: 1; }
+
+      .empty-state {
+        padding: 28px 16px;
+        border: 1px dashed #dedfd6;
+        border-radius: 13px;
+        color: #8d9088;
+        font-size: 14px;
+        text-align: center;
+      }
+
+      .hint {
+        margin: 17px 2px 0;
+        color: #a1a39c;
+        font-size: 12px;
+      }
+
+      .hint kbd {
+        padding: 2px 5px;
+        border: 1px solid #dedfd8;
+        border-radius: 4px;
+        background: #faf9f6;
+        font: inherit;
+      }
+
+      @media (max-width: 520px) {
+        .page { padding-top: 30px; }
+        .topline { margin-bottom: 54px; }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="page">
+      <header class="topline">
+        <div class="brand"><span class="brand-mark" aria-hidden="true">✓</span> DAYLIST</div>
+        <span id="today"></span>
+      </header>
+
+      <main>
+        <p class="eyebrow">A little more focus</p>
+        <h1>Make room<br>for what matters.</h1>
+        <p class="intro">A simple list for the things you want to get done today.</p>
+
+        <form class="composer" id="task-form">
+          <input id="task-input" aria-label="New task" placeholder="What needs doing?" autocomplete="off" maxlength="160">
+          <button class="add-button" type="submit">Add task <span aria-hidden="true">+</span></button>
+        </form>
+
+        <section aria-labelledby="list-title">
+          <div class="list-heading">
+            <h2 id="list-title">Your list</h2>
+            <span class="task-count" id="task-count" aria-live="polite">0 tasks</span>
+          </div>
+          <ul class="tasks" id="tasks"></ul>
+          <p class="hint">Tip: press <kbd>Enter</kbd> to add a task</p>
+        </section>
+      </main>
+    </div>
+
+    <script>
+      const STORAGE_KEY = "daylist-tasks";
+      const form = document.querySelector("#task-form");
+      const input = document.querySelector("#task-input");
+      const list = document.querySelector("#tasks");
+      const count = document.querySelector("#task-count");
+
+      document.querySelector("#today").textContent = new Intl.DateTimeFormat("en", {
+        weekday: "short", month: "short", day: "numeric"
+      }).format(new Date());
+
+      function readTasks() {
+        try {
+          const value = JSON.parse(localStorage.getItem(STORAGE_KEY) || "[]");
+          return Array.isArray(value) ? value.filter(task =>
+            task && typeof task.id === "string" && typeof task.text === "string" && typeof task.done === "boolean"
+          ) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      let tasks = readTasks();
+
+      function saveTasks() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(tasks));
+      }
+
+      function render() {
+        list.replaceChildren();
+        count.textContent = `${tasks.length} ${tasks.length === 1 ? "task" : "tasks"}`;
+
+        if (tasks.length === 0) {
+          const empty = document.createElement("li");
+          empty.className = "empty-state";
+          empty.textContent = "Your list is clear. Add something to get started.";
+          list.append(empty);
+          return;
+        }
+
+        for (const task of tasks) {
+          const item = document.createElement("li");
+          item.className = `task${task.done ? " done" : ""}`;
+
+          const checkbox = document.createElement("input");
+          checkbox.className = "task-check";
+          checkbox.type = "checkbox";
+          checkbox.checked = task.done;
+          checkbox.setAttribute("aria-label", `Mark ${task.text} ${task.done ? "incomplete" : "complete"}`);
+          checkbox.addEventListener("change", () => {
+            task.done = checkbox.checked;
+            saveTasks();
+            render();
+          });
+
+          const label = document.createElement("span");
+          label.className = "task-label";
+          label.textContent = task.text;
+
+          const remove = document.createElement("button");
+          remove.className = "delete-button";
+          remove.type = "button";
+          remove.setAttribute("aria-label", `Delete ${task.text}`);
+          remove.title = "Delete task";
+          remove.textContent = "×";
+          remove.addEventListener("click", () => {
+            tasks = tasks.filter(entry => entry.id !== task.id);
+            saveTasks();
+            render();
+          });
+
+          item.append(checkbox, label, remove);
+          list.append(item);
+        }
+      }
+
+      form.addEventListener("submit", event => {
+        event.preventDefault();
+        const text = input.value.trim();
+        if (!text) {
+          input.focus();
+          return;
+        }
+        tasks.push({ id: crypto.randomUUID(), text, done: false });
+        saveTasks();
+        render();
+        input.value = "";
+        input.focus();
+      });
+
+      render();
+    </script>
+  </body>
+</html>
